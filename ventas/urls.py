@@ -33,4 +33,7 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
+    # Sirve archivos estáticos (CSS del Admin)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    # Sirve archivos multimedia (Fotos de productos)
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
