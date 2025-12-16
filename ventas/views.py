@@ -14,7 +14,7 @@ from django.shortcuts import render, redirect
 from django.utils.decorators import method_decorator
 from django.views.generic import ListView
 
-# Tus Modelos y Formularios
+# Modelos y Formularios
 from .forms import AddClienteForm, AddProductoForm, EditarClienteForm, EditarProductoForm
 from .models import Cliente, Egreso, Producto, ProductosEgreso
 
@@ -166,7 +166,7 @@ class add_ventas(ListView):
                 with transaction.atomic():
                     #Recuperamos datos
                     datos = json.loads(request.POST["verts"])
-                    if not datos['products']: # Si la lista está vacía
+                    if not datos['products']: 
                         raise Exception("No puedes guardar una venta sin productos.")
 
                     fecha_str = request.POST["fecha"]
@@ -265,7 +265,6 @@ def delete_venta_view(request):
     return redirect('Ventas')   
 
 def export_pdf_view(request, id, iva):
-    # 1. Recuperamos los datos (Igual que antes)
     venta = Egreso.objects.get(pk=int(id))
     datos = ProductosEgreso.objects.filter(egreso=venta)
     
@@ -289,8 +288,6 @@ def export_pdf_view(request, id, iva):
         'subtotal': subtotal,
         'iva_suma': iva_suma,
     }
-
-    # 2. EN LUGAR DE GENERAR PDF, SOLO MOSTRAMOS EL HTML
     return render(request, 'ticket.html', context)
 
 @login_required(login_url='login')

@@ -1,0 +1,29 @@
+# --- SEGURIDAD ---
+secrets.toml
+.env
+*.pem
+*.key
+
+# --- PYTHON ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- DJANGO ---
+db.sqlite3
+media/
+staticfiles/
+
+# --- ENTORNOS VIRTUALES ---
+venv/
+env/
+.venv/
+VirtualEnv/
+
+# --- EDITORES DE TEXTO ---
+.vscode/
+.idea/
+*.swp
+
+# --- LIBRERIAS MAC ---
+.DS_Store

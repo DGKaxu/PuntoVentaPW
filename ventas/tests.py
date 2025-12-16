@@ -23,8 +23,7 @@ class ProductoModelTest(TestCase):
 class LoginBrowserTest(StaticLiveServerTestCase):
     
     def setUp(self):
-        options = webdriver.ChromeOptions()
-        self.browser = webdriver.Chrome(options=options)
+        self.browser = webdriver.Edge()
 
     def tearDown(self):
         self.browser.quit()

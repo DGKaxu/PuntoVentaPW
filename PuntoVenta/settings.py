@@ -1,5 +1,6 @@
 from pathlib import Path
-import os 
+import os
+import tomllib 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -111,6 +112,32 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
+
+try:
+    with open(BASE_DIR / "secrets.toml", "rb") as f:
+        config = tomllib.load(f)
+except FileNotFoundError:
+    print("ADVERTENCIA: No se encontro 'secrets.toml'. Usando valores por defecto inseguros.")
+    config = {
+        "django": {
+            "secret_key": "insegura-por-defecto",
+            "debug": True,
+            "allowed_hosts": []
+        },
+        "database": {"name": "db.sqlite3"}
+    }
+SECRET_KEY = config["django"]["secret_key"]
+
+DEBUG = config["django"]["debug"]
+
+ALLOWED_HOSTS = config["django"]["allowed_hosts"]
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / config["database"]["name"],
+    }
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
