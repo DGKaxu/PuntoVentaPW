@@ -129,17 +129,6 @@
         <label>Fecha:</label>
         <input required type="date" class="form-control" name="fecha" id="fecha" value="{{HOY}}">
     </div>
-    <div class="col-md-4">
-        <label>¿Desglosar IVA?</label>
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <div class="input-group-text">
-                    <input type="checkbox" id="desglosar">
-                </div>
-            </div>
-            <input type="text" class="form-control" value="Sí, desglosar IVA" disabled>
-        </div>
-    </div>
 </div>
 
 <div class="row mt-3">
@@ -392,7 +381,7 @@
                 'cliente': document.getElementById("cliente").value,
                 'comentarios': document.getElementById("comentarios").value,
                 'ticket': document.getElementById("impresion").value,
-                'desglosar': document.getElementById('desglosar').checked ? 1 : 0,
+                'desglosar': 1,
                 'efectivo': efectivo, 'tarjeta': tarjeta, 'transferencia': transf, 'vales': vales, 'otro': otro,
                 'verts': JSON.stringify(verts.items)
             },
@@ -402,7 +391,8 @@
                 alert('Error: ' + data.error);
                 desactivarEspera();
             } else {
-                window.open("{% url 'ExportPDF' 0 0 %}".replace('0/0', data[0] + '/' + data[2]), '_blank');
+                var urlTicket = "{% url 'print_ticket' 0 %}".replace('0', data[0]);
+                window.open(urlTicket, '_blank');
                 location.reload();
             }
         }).fail(function (jqXHR, textStatus) {

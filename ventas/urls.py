@@ -24,6 +24,7 @@ urlpatterns = [
     path('delete_producto/', views.delete_producto_view, name='DeleteProduct'),
 
     path('add_venta/', views.add_ventas.as_view(), name='AddVenta'),
+    path('ticket/<int:sale_id>/', views.print_ticket, name='print_ticket'),
     path('delete_venta/', views.delete_venta_view, name='DeleteVenta'),
     
     path('export/', views.export_pdf_view, name="ExportPDF"),

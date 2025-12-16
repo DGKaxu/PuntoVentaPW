@@ -10,7 +10,7 @@ from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
 from django.db.models import Sum
 from django.http import JsonResponse
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.generic import ListView
 
@@ -34,6 +34,25 @@ def ventas_view(request):
         'num_ventas': len(lista_ventas)
     }
     return render(request,'ventas.html', context)
+
+def print_ticket(request, sale_id):
+    venta = get_object_or_404(Egreso, id=sale_id)
+
+    items = ProductosEgreso.objects.filter(egreso=venta)
+
+    datos_resumen = items.aggregate(Sum('subtotal'), Sum('iva'))
+    
+    subtotal_suma = datos_resumen['subtotal__sum'] or 0
+    iva_suma = datos_resumen['iva__sum'] or 0
+
+    context = {
+        'venta': venta,
+        'items': items,
+        'subtotal_suma': subtotal_suma, 
+        'iva_suma': iva_suma            
+    }
+    
+    return render(request, 'ticket.html', context)
 
 def clientes_view(request):
     lista_clientes = Cliente.objects.all().order_by('id')
@@ -181,8 +200,7 @@ class add_ventas(ListView):
                     ticket_num = int(request.POST["ticket"])
                     ticket = True if ticket_num == 1 else False
                     
-                    desglosar_num = int(request.POST["desglosar"])
-                    desglosar_iva = True if desglosar_num == 1 else False
+                    desglosar_iva = True
                     
                     comentarios = request.POST["comentarios"]
                     
@@ -210,36 +228,37 @@ class add_ventas(ListView):
                         producto_db = Producto.objects.select_for_update().get(pk=prod_id) 
                         cantidad_vendida = Decimal(producto_json['cantidad'])
                         precio = Decimal(producto_json['precio'])
-                        if cantidad_vendida <= 0:
-                            raise Exception(f"Error: La cantidad del producto {producto_json['descripcion']} debe ser mayor a 0.")
-
-                        if precio < 0:
-                            raise Exception(f"Error: El precio no puede ser negativo.")
                         
+                        if cantidad_vendida <= 0:
+                            raise Exception(f"Error: Cantidad inválida para {producto_json['descripcion']}")
+                        if precio < 0:
+                            raise Exception(f"Error: Precio negativo.")
                         if producto_db.cantidad < cantidad_vendida:
-                            raise Exception(f"Stock insuficiente para: {producto_db.descripcion}. Disponible: {producto_db.cantidad}")
+                            raise Exception(f"Stock insuficiente para {producto_db.descripcion}.")
                         
                         producto_db.cantidad = Decimal(producto_db.cantidad) - cantidad_vendida
                         producto_db.save()
-                        
-                        subtotal = Decimal(producto_json['subtotal'])
+
+                        total_linea = Decimal(producto_json['subtotal'])
                         
                         iva = 0
-                        if desglosar_iva:
-                            iva = subtotal * Decimal('0.16')
-                        
-                        total_producto = subtotal + iva
+                        subtotal_base = total_linea
 
+                        if desglosar_iva:
+                            subtotal_base = total_linea / Decimal('1.16')
+                            iva = total_linea - subtotal_base
+                        
                         detalle = ProductosEgreso(
                             egreso=nueva_venta,
                             producto=producto_db,
                             cantidad=cantidad_vendida,
                             precio=precio,
-                            subtotal=subtotal,
-                            iva=iva,
-                            total=total_producto
+                            subtotal=subtotal_base, 
+                            iva=iva,              
+                            total=total_linea      
                         )
                         detalle.save()
+
                 data = [nueva_venta.id, True, desglosar_iva]
             else:
                 data['error'] = "Ha ocurrido un error"

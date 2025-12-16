@@ -1,56 +1,37 @@
-{% load static %}
-{% load humanize %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket #{{num_ticket}}</title>
+    <title>Ticket #{{ venta.id }}</title>
     <style>
-        /* Estilos para que parezca Ticket */
         body {
-            font-family: 'Courier New', Courier, monospace; /* Fuente tipo ticket */
+            font-family: 'Courier New', Courier, monospace;
+            width: 280px;
             font-size: 12px;
-            width: 80mm; /* Ancho estándar de impresora térmica (o 58mm) */
-            margin: 0 auto; /* Centrado */
-            background-color: #fff;
+            margin: 0 auto;
+            padding: 5px;
         }
-        
-        .centrado { text-align: center; }
-        .derecha { text-align: right; }
-        
-        table { width: 100%; border-collapse: collapse; }
-        td { padding: 2px 0; }
-        
-        .linea { border-top: 1px dashed black; margin: 5px 0; }
-
-        /* Ocultar botones al imprimir */
-        @media print {
-            .no-print { display: none; }
-            @page { margin: 0; } /* Quita márgenes del navegador */
-        }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .linea { border-bottom: 1px dashed #000; margin: 5px 0; }
+        table { width: 100%; }
+        th, td { text-align: left; padding: 2px 0; }
+        .total-box { font-size: 14px; font-weight: bold; margin-top: 5px; }
+        .comentarios { margin-top: 10px; font-style: italic; font-size: 11px; }
     </style>
 </head>
 <body>
-    <div class="centrado no-print">
-        <button onclick="window.print()" style="font-size: 20px; padding: 10px; margin-bottom: 20px;">🖨️ IMPRIMIR</button>
-        <hr>
+    <div class="center">
+        <h3>MI TIENDA POS</h3>
+        <p>Ticket de Venta</p>
     </div>
 
-    <div class="centrado">
-        {% if empresa.imagen %}
-        <img src="{{empresa.imagen.url}}" alt="Logo" width="50"><br>
-        {% endif %}
-        <h3>{{empresa.nombre}}</h3>
-        <p>
-            {{empresa.domicilio}}<br>
-            Tel: {{empresa.telefono}}
-        </p>
-        <p>
-            Ticket: #{{num_ticket}}<br>
-            Fecha: {{fecha}}<br>
-            Cliente: {{cliente}}
-        </p>
+    <div class="linea"></div>
+
+    <div>
+        <strong>Folio:</strong> {{ venta.id }}<br>
+        <strong>Fecha:</strong> {{ venta.fecha_pedido|date:"d/m/Y" }}<br>
+        <strong>Cliente:</strong> {{ venta.cliente.nombre }}<br>
     </div>
 
     <div class="linea"></div>
@@ -58,17 +39,17 @@
     <table>
         <thead>
             <tr>
-                <th style="text-align: left;">Cant.</th>
-                <th style="text-align: left;">Articulo</th>
-                <th style="text-align: right;">Total</th>
+                <th style="width: 15%;">Cant</th>
+                <th style="width: 60%;">Prod</th>
+                <th style="width: 25%;" class="right">Importe</th>
             </tr>
         </thead>
         <tbody>
-            {% for i in items %}
+            {% for item in items %}
             <tr>
-                <td>{{i.cantidad|floatformat:0}}</td>
-                <td>{{i.producto.descripcion}}</td>
-                <td class="derecha">${{i.total|intcomma}}</td>
+                <td style="vertical-align: top;">{{ item.cantidad|floatformat:0 }}</td>
+                <td>{{ item.producto.descripcion }}</td>
+                <td class="right">${{ item.subtotal }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -76,27 +57,46 @@
 
     <div class="linea"></div>
 
-    <div class="derecha">
-        {% if iva == "True" %}
-            <p>Subtotal: ${{subtotal|floatformat:2|intcomma}}</p>
-            <p>IVA (16%): ${{iva_suma|floatformat:2|intcomma}}</p>
-        {% endif %}
-        <h3>Total: ${{total|floatformat:2|intcomma}}</h3>
-    </div>
+    <table class="total-box">
+        <tr>
+            <td>Subtotal:</td>
+            <td class="right">${{ subtotal_suma|floatformat:2 }}</td>
+        </tr>
+        
+        <tr>
+            <td>IVA (16%):</td>
+            <td class="right">${{ iva_suma|floatformat:2 }}</td>
+        </tr>
+        
+        <tr style="font-size: 16px;">
+            <td><strong>TOTAL:</strong></td>
+            <td class="right"><strong>${{ venta.total }}</strong></td>
+        </tr>
+    </table>
 
-    <div class="centrado">
+    <br>
+    
+    <table>
+        <tr>
+            <td>Pagado:</td>
+            <td class="right">${{ venta.pagado }}</td>
+        </tr>
+    </table>
+
+    {% if venta.comentarios %}
+    <div class="linea"></div>
+    <div class="comentarios">
+        <strong>Notas:</strong><br>
+        {{ venta.comentarios }}
+    </div>
+    {% endif %}
+
+    <div class="center" style="margin-top: 20px;">
         <p>¡GRACIAS POR SU COMPRA!</p>
-        {% if comentarios %}
-        <p><small>Nota: {{comentarios}}</small></p>
-        {% endif %}
     </div>
 
     <script>
-        window.onload = function() {
-            window.print();
-            // Opcional: Cerrar la ventana después de imprimir (funciona en algunos navegadores)
-            // window.onafterprint = function(){ window.close(); };
-        }
+        window.print();
     </script>
 </body>
 </html>

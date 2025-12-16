@@ -4,9 +4,9 @@ from django.forms import model_to_dict
 # Create your models here.
 
 class Cliente(models.Model):
-    codigo = models.CharField(max_length=200, unique=True, null=True, blank=False)
-    nombre = models.CharField(max_length=200, null=True, blank=False)
-    telefono = models.CharField(max_length=200, null=True, blank=True)
+    codigo = models.CharField(max_length=200, unique=True, null=False, blank=False)
+    nombre = models.CharField(max_length=200, null=False, blank=False)
+    telefono = models.CharField(max_length=200, null=False, blank=True)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now_add=True)
 
